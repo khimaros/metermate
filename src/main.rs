@@ -26,9 +26,22 @@ use hours::Hours;
 use ingest::{Ingest, Source};
 use std::path::{Path, PathBuf};
 
+/// shared onnx runtime environment. ort allows only one environment per
+/// process, so detector and embedder loads (including reloads under r11.4)
+/// reuse the same handle.
+pub(crate) fn ort_env() -> Result<&'static ort::environment::Environment> {
+    static ENV: std::sync::OnceLock<std::result::Result<ort::environment::Environment, String>> =
+        std::sync::OnceLock::new();
+    match ENV.get_or_init(|| ort::init().build().map_err(|e| e.to_string())) {
+        Ok(env) => Ok(env),
+        Err(msg) => anyhow::bail!("initialising onnx runtime environment: {msg}"),
+    }
+}
+
 #[derive(Parser, Debug)]
 #[command(
     name = "metermate",
+    version,
     about = "spot parking enforcement from an ip camera"
 )]
 struct Args {

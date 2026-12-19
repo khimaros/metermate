@@ -286,8 +286,8 @@ function paint() {
   if (t) {
     const extra = items.filter(i => i.truth && !i.wasLabelled).length;
     document.getElementById("totals").textContent =
-      t.total.toLocaleString() + " crops · " + (t.labelled + extra).toLocaleString() +
-      " labelled · " + (t.remaining - extra).toLocaleString() + " to go · " +
+      t.total.toLocaleString() + " crops \u00b7 " + (t.labelled + extra).toLocaleString() +
+      " labelled \u00b7 " + (t.remaining - extra).toLocaleString() + " to go \u00b7 " +
       (t.subject + items.filter(i => i.truth === SUBJECT && !i.wasSubject).length) +
       " " + SUBJECT;
   }

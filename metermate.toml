@@ -5,7 +5,7 @@
 # numbers.
 
 [camera]
-host = "192.168.0.1"
+host = "192.0.2.1"
 username = "metermate"
 password = "CHANGEME"
 # video channel on the camera. one camera, one channel.
@@ -588,4 +588,4 @@ priority = "high"
 # it at the verdict the notification carried, so the picture opens rather than the
 # front page of the harvest; an outcome with no crop of its own -- a vehicle that
 # stopped, or left -- opens the verdicts. empty sends no link.
-# click = "http://10.1.100.250:8420/"
+# click = "http://192.0.2.10:8420/"

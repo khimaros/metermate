@@ -1909,7 +1909,7 @@ mod tests {
 
     fn camera() -> Camera {
         Camera {
-            host: "10.1.150.205".into(),
+            host: "192.0.2.1".into(),
             username: "metermate".into(),
             password: "m3t3rm4!".into(),
             url: None,
@@ -2168,12 +2168,12 @@ mod tests {
         c.url = Some("rtsp://{username}:{password}@{host}:{channel}".into());
         assert_eq!(
             c.rtsp_url(SUB_SUBTYPE),
-            "rtsp://metermate:m3t3rm4%21@10.1.150.205:1"
+            "rtsp://metermate:m3t3rm4%21@192.0.2.1:1"
         );
 
         let redacted = c.rtsp_url_redacted(SUB_SUBTYPE);
         assert!(!redacted.contains("m3t3rm4"), "password leaked: {redacted}");
-        assert_eq!(redacted, "rtsp://metermate:***@10.1.150.205:1");
+        assert_eq!(redacted, "rtsp://metermate:***@192.0.2.1:1");
 
         // a url with no userinfo at all has nothing to mask, and must survive
         // the attempt unchanged rather than lose everything before the last `@`.

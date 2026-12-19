@@ -196,7 +196,7 @@ pub fn rgb_to_luma(rgb: &[u8], out: &mut Vec<u8>) {
     out.reserve(rgb.len() / 3);
     // rec.601 weights in integer arithmetic: the gate compares luma against
     // itself, so exact colourimetry matters less than being consistent and fast.
-    for px in rgb.chunks_exact(3) {
+    for px in rgb.as_chunks::<3>().0 {
         let y = (77 * px[0] as u32 + 150 * px[1] as u32 + 29 * px[2] as u32) >> 8;
         out.push(y as u8);
     }

@@ -144,7 +144,7 @@ impl OnnxDetector {
         // ort's builder returns a typed error that carries the builder back, so
         // it cannot be absorbed by anyhow directly. flatten each to a message.
         // the closures cannot be shared: each call site has a different type.
-        let session = ort::session::Session::builder()
+        let session = ort::session::Session::builder(crate::ort_env()?)
             .map_err(|e| anyhow::anyhow!("{e}"))
             .context("creating onnx session builder")?
             .with_intra_threads(threads)

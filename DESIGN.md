@@ -1296,7 +1296,7 @@ therefore carries facts and no ranking:
 
 ```json
 {"state":"ON","subject":"go4","track":12,"dwell_s":43.0,
- "confidence":0.87,"protected":"adjacent","box":{…},"at":1789…}
+ "confidence":0.87,"protected":"adjacent","box":{...},"at":1789...}
 ```
 
 two of those repay explanation.

@@ -540,8 +540,10 @@ impl Vectors {
             }
             let name = String::from_utf8(bytes[at..at + n].to_vec())?;
             let vector = bytes[at + n..end]
-                .chunks_exact(4)
-                .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| f32::from_le_bytes(*c))
                 .collect();
             out.table.insert(name, vector);
             at = end;

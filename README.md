@@ -1070,7 +1070,7 @@ what a rule needs to decide:
  "confidence":0.87,"protected":"adjacent","box":{"x":..},"at":1789..}
 ```
 
-`protected` is `adjacent`, `near`, `far`, `away` or `unknown` — `away` meaning
+`protected` is `adjacent`, `near`, `far`, `away` or `unknown` -- `away` meaning
 your vehicle is not in its space, so there is nothing to protect and the rule
 can stay quiet.
 
@@ -1078,14 +1078,14 @@ messages are sent on transitions, not per frame, so a vehicle crossing produces 
 handful rather than fifteen a second.
 
 home assistant entities appear automatically via mqtt discovery, one per subject
-and outcome — add a subject to the config and its entities show up with no yaml.
+and outcome -- add a subject to the config and its entities show up with no yaml.
 availability is published with a last will, so entities show as unavailable
 rather than stale if metermate dies.
 
 ## notifying a phone
 
 mqtt assumes something downstream is listening: a broker, then home assistant,
-then an automation, then a companion app. `[ntfy]` is the short path — metermate
+then an automation, then a companion app. `[ntfy]` is the short path -- metermate
 posts to [ntfy](https://ntfy.sh) itself, and the notification carries the crop
 that caused it:
 
@@ -1095,7 +1095,7 @@ that caused it:
     topic = "something-nobody-will-guess"
     outcomes = ["sighting"]        # sighting, moving, stopped, dismount, departed
     priority = "high"
-    click = "http://10.1.100.250:8420/"   # the preview, at an address the phone reaches
+    click = "http://192.0.2.10:8420/"   # the preview, at an address the phone reaches
 
     metermate --notify-test        # sends one now and says what the server answered
 
@@ -1107,7 +1107,7 @@ a vehicle that stopped, or left -- opens the verdicts instead. with `click` empt
 no link is sent, so a deployment whose preview the phone cannot reach keeps its
 notifications.
 
-**the topic is a password** — anyone who knows it reads every alert — so there
+**the topic is a password** -- anyone who knows it reads every alert -- so there
 is no default and metermate refuses to start with an empty one. a `token` goes
 in `metermate.local.toml` beside the camera password, since that file is
 gitignored. it works with or without `[mqtt]`: one camera, one street and one
@@ -1117,7 +1117,7 @@ person who wants to be told is a complete deployment.
 mqtt topic carries track ids, boxes and dwell times because a rule needs them;
 ntfy.sh is somebody else's server, so the notification says `GO4 on the block`,
 `go4 recognised, 12s in frame, margin +0.042`, and attaches the
-crop — which is what makes moving the car a decision rather than a walk to a
+crop -- which is what makes moving the car a decision rather than a walk to a
 laptop.
 
 a notification is queued and sent by a worker, never inline: **r2.1** gives an
@@ -1133,6 +1133,7 @@ exception and fails loudly: it exists to answer "does this work".
     make test     # rust unit tests
     make test-e2e # python end to end tests, no camera needed
     make precommit
+    make clean    # build output and caches, the e2e venv, models/upstream
 
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 

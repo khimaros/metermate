@@ -44,10 +44,10 @@ pub fn digest(input: &[u8]) -> [u8; 16] {
     msg.extend_from_slice(&bits.to_le_bytes());
 
     let mut h = [0x67452301u32, 0xefcdab89, 0x98badcfe, 0x10325476];
-    for chunk in msg.chunks_exact(64) {
+    for chunk in msg.as_chunks::<64>().0 {
         let mut m = [0u32; 16];
-        for (word, four) in m.iter_mut().zip(chunk.chunks_exact(4)) {
-            *word = u32::from_le_bytes([four[0], four[1], four[2], four[3]]);
+        for (word, four) in m.iter_mut().zip(chunk.as_chunks::<4>().0) {
+            *word = u32::from_le_bytes(*four);
         }
         let (mut a, mut b, mut c, mut d) = (h[0], h[1], h[2], h[3]);
         for i in 0..64 {

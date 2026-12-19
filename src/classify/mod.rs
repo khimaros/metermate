@@ -338,7 +338,7 @@ pub struct Embedder {
 
 impl Embedder {
     pub fn load(model: &Path) -> Result<Self> {
-        let session = ort::session::Session::builder()
+        let session = ort::session::Session::builder(crate::ort_env()?)
             .map_err(|e| anyhow::anyhow!("{e}"))?
             .with_intra_threads(2)
             .map_err(|e| anyhow::anyhow!("{e}"))?

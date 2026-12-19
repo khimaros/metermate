@@ -1237,19 +1237,19 @@ function draw(msg) {
   // while saying nothing. what is left is what changes.
   // the overlay's own hold is only worth showing where there is no video gap to
   // show instead: on the mjpeg path they measure the same thing twice.
-  const lag = mp4El.hidden && videoLagMs > 50 ? ` · held ${(videoLagMs / 1000).toFixed(1)}s` : "";
+  const lag = mp4El.hidden && videoLagMs > 50 ? ` \u00b7 held ${(videoLagMs / 1000).toFixed(1)}s` : "";
   drawRoi();
   // the picture's own rate, counted from frames actually presented rather than
   // from the overlay feed beside it. how far behind live it is used to be shown
   // here too and is not any more: with the cushion measured and closed
   // automatically it only ever reads a number nobody acts on.
-  const video = mp4El.hidden ? "" : ` · ${videoFps.toFixed(0)}fps`;
+  const video = mp4El.hidden ? "" : ` \u00b7 ${videoFps.toFixed(0)}fps`;
   // say when the configured policy is not the one in use, rather than leaving
   // the operator to wonder why skipping never skips.
   const fallback = !mp4El.hidden && catchUp === "skip" && !canSeek() ? " (no seek)" : "";
   statsEl.textContent =
     `${fps.toFixed(0)}/s${video}${fallback}` +
-    `${msg.ms ? ` · ${msg.ms.toFixed(0)}ms` : ""}${lag}`;
+    `${msg.ms ? ` \u00b7 ${msg.ms.toFixed(0)}ms` : ""}${lag}`;
 }
 
 // ---- whether the street is being watched at all ------------------------------

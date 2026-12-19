@@ -20,7 +20,7 @@ zune-jpeg = "0.5.15"
 # and reimplementing tzfile parsing is not the ~50 lines a new crate has to
 # beat.
 libc = "0.2"
-ort = "2.0.0-rc.13"
+ort = "2.0.0-rc.15"
 rumqttc = { version = "0.25.1", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 tiny_http = "0.12.0"
@@ -31,3 +31,6 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # ort-sys, and the smallest thing that speaks https: rustls and webpki-roots
 # rather than a system openssl the deployment would have to carry.
 ureq = "3.4"
+
+[profile.release]
+strip = true
