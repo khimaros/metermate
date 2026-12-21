@@ -1,13 +1,15 @@
 [tools]
 rust = "1.100.1"
-python = "3.14"
-uv = "latest"
+python = "3.14.7"
+uv = "0.11.25"
+# aws-lc-sys (via ureq/rustls) builds with cmake at compile time.
+cmake = "3.31.12"
 # the labelling page is javascript shipped to a browser, and the rules it rests
 # on -- which pool a tab draws, what the "already decided" switch hides -- are
 # only true if the page itself says so. node runs the real page against the real
 # binary in `tests/e2e/test_learn.py`. not a runtime dependency: the binary has
 # no javascript engine in it.
-node = "26"
+node = "26.8.2"
 
 [env]
 # ort links onnx runtime at build time. "download" lets the crate fetch a

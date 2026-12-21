@@ -1,90 +1,127 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="theme-color" content="#09090b">
 <title>metermate labelling</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
- body{background:#111;color:#ddd;font:13px system-ui,sans-serif;margin:0;padding:8px}
+ :root {
+   color-scheme: dark;
+   --bg: #09090b;
+   --surface: #121215;
+   --stage: #0d0d10;
+   --code-bg: #0c0c0f;
+   --fg: #ececee;
+   --muted: #8b8b92;
+   --border: #232329;
+   --border-strong: #3f3f48;
+   --ok: #4ade80;
+   --warn: #fbbf24;
+   --err: #f87171;
+   --accent: #facc15;
+   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+   --accent-fg: #09090b;
+   --space-1: 4px;
+   --space-2: 6px;
+   --space-3: 10px;
+   --space-4: 16px;
+   --space-5: 26px;
+   --space-6: 42px;
+   --radius: 14px;
+   --radius-sm: 9px;
+   --radius-xs: 5px;
+   --radius-pill: 999px;
+   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+ }
+ body{background:var(--bg);color:var(--fg);font:13px/1.618 var(--sans);margin:0;padding:var(--space-3)}
  /* each pool answers a different question, and mixing up which one you are in
     is how a false positive rate ends up measured on the ranked pool. so they
     are told apart by colour and by a rule down the side, not only by a word. */
- .pool{border-left:4px solid var(--accent);background:var(--tint);
-       border-radius:0 5px 5px 0;margin:22px 0 0;padding:2px 8px 8px}
- .pool.random{--accent:#4a7fd0;--tint:#14181f}
- .pool.seed  {--accent:#c9922a;--tint:#1c1810}
- .pool.ranked{--accent:#3f9a5c;--tint:#121b15}
- .pool.review{--accent:#a06bc4;--tint:#191320}
- .pool.alert {--accent:#d4564a;--tint:#201413}
+ .pool{border-left:4px solid var(--pool-accent);background:var(--tint);
+       border-radius:0 var(--radius-xs) var(--radius-xs) 0;margin:var(--space-5) 0 0;
+       padding:var(--space-1) var(--space-3) var(--space-3)}
+ .pool.random{--pool-accent:#60a5fa;--tint:#11141a}
+ .pool.seed  {--pool-accent:var(--accent);--tint:#18160e}
+ .pool.ranked{--pool-accent:var(--ok);--tint:#0f1712}
+ .pool.review{--pool-accent:#c084fc;--tint:#16111c}
+ .pool.alert {--pool-accent:var(--err);--tint:#1b1112}
  /* the tab carries its pool's colour even when it is not the one you are on, so
     the bar is a legend for the rule down the side of whatever is below it. */
- #tabs button{background:#2a2a2a;color:#aaa;font-weight:400;padding:4px 12px;
-              border-bottom:3px solid var(--accent);border-radius:3px 3px 0 0}
- #tabs button.on{background:var(--tint);color:#fff;font-weight:600}
- #tabs button .n{color:#777;font-weight:400;margin-left:5px}
- #tabs button.on .n{color:#aaa}
- #tabs .random{--accent:#4a7fd0;--tint:#14181f}
- #tabs .seed  {--accent:#c9922a;--tint:#1c1810}
- #tabs .ranked{--accent:#3f9a5c;--tint:#121b15}
- #tabs .review{--accent:#a06bc4;--tint:#191320}
- #tabs .alert {--accent:#d4564a;--tint:#201413}
+ #tabs button{background:var(--surface);color:var(--muted);font-weight:400;
+              padding:var(--space-1) var(--space-3);
+              border-bottom:3px solid var(--pool-accent);
+              border-radius:var(--radius-xs) var(--radius-xs) 0 0}
+ #tabs button.on{background:var(--tint);color:var(--fg);font-weight:600}
+ #tabs button .n{color:var(--muted);font-weight:400;margin-left:var(--space-1)}
+ #tabs button.on .n{color:var(--fg)}
+ #tabs .random{--pool-accent:#60a5fa;--tint:#11141a}
+ #tabs .seed  {--pool-accent:var(--accent);--tint:#18160e}
+ #tabs .ranked{--pool-accent:var(--ok);--tint:#0f1712}
+ #tabs .review{--pool-accent:#c084fc;--tint:#16111c}
+ #tabs .alert {--pool-accent:var(--err);--tint:#1b1112}
  #decided{vertical-align:-1px;margin-right:3px}
- label.switch{color:#aaa;cursor:pointer;user-select:none}
- label.switch.off{color:#555;cursor:default}
- #decided-n.zero{color:#666}
- .none{color:#777;padding:6px 2px;max-width:60em}
- h2{font-size:13px;font-weight:600;color:var(--accent);margin:8px 2px 2px}
- h2 .why{color:#888;font-weight:400}
- h2 .count{color:#bbb;font-weight:400;float:right}
- .pool h3{font-size:12px;font-weight:400;color:#bbb;margin:12px 2px 4px}
- .foot{display:flex;gap:10px;margin:8px 2px 2px;padding-top:8px;
-       border-top:1px solid #2a2a2a}
- .foot button{background:var(--accent);color:#08121b;font-weight:600;padding:4px 12px}
- .foot button:disabled{background:#3a3a3a;color:#888}
- .foot button.undo{background:#633;color:#fcc;font-weight:400}
+ label.switch{color:var(--muted);cursor:pointer;user-select:none}
+ label.switch.off{color:var(--border-strong);cursor:default}
+ #decided-n.zero{color:var(--border-strong)}
+ .none{color:var(--muted);padding:var(--space-2) var(--space-1);max-width:60em}
+ h2{font-size:13px;font-weight:600;color:var(--pool-accent);margin:var(--space-3) 2px 2px}
+ h2 .why{color:var(--muted);font-weight:400}
+ h2 .count{color:var(--fg);font-weight:400;float:right}
+ .pool h3{font-size:12px;font-weight:400;color:var(--muted);margin:var(--space-3) 2px var(--space-1)}
+ .foot{display:flex;gap:var(--space-3);margin:var(--space-3) 2px 2px;padding-top:var(--space-3);
+       border-top:1px solid var(--border)}
+ .foot button{background:var(--pool-accent);color:var(--accent-fg);font-weight:600;
+              padding:var(--space-1) var(--space-3)}
+ .foot button:disabled{background:var(--border);color:var(--muted)}
+ .foot button.undo{background:var(--surface);border:1px solid var(--err);color:var(--err);font-weight:400}
  /* two deliberate rows rather than one that wraps at whatever width it runs out
     of: what is being labelled and how much of it on top, where to look and how
     to drive it underneath. */
- #bar{position:sticky;top:0;background:#111;padding:6px 4px 0;border-bottom:1px solid #333;
-      z-index:9}
- #bar .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
- #bar .row.tabs{align-items:flex-end;margin-top:6px}
- #bar .row.tabs .switch,#bar .legend{padding-bottom:4px}
- #bar .legend{color:#999}
+ #bar{position:sticky;top:0;background:var(--bg);padding:var(--space-2) var(--space-1) 0;
+      border-bottom:1px solid var(--border);z-index:9}
+ #bar .row{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap}
+ #bar .row.tabs{align-items:flex-end;margin-top:var(--space-2)}
+ #bar .row.tabs .switch,#bar .legend{padding-bottom:var(--space-1)}
+ #bar .legend{color:var(--muted)}
  #bar .grow{flex:1}
- .grid{display:flex;flex-wrap:wrap;gap:6px}
- .tile{border:3px solid #333;border-radius:3px;padding:2px;background:#1a1a1a;cursor:pointer}
+ .grid{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+ .tile{border:2px solid var(--border);border-radius:var(--radius-xs);padding:2px;
+       background:var(--surface);cursor:pointer}
  .tile img{display:block;max-width:220px;max-height:180px}
- .tile .meta{font-size:10px;color:#777;max-width:220px;overflow:hidden;white-space:nowrap}
- .tile .v{color:#e08078;font-weight:600}
+ .tile .meta{font-size:10px;color:var(--muted);max-width:220px;overflow:hidden;white-space:nowrap}
+ .tile .v{color:var(--err);font-weight:600}
  /* small and quiet: the tile is for judging a crop, and the name is only
     wanted when something else needs it. */
- .tile .copy{background:#2a2a2a;color:#999;font-weight:400;font-size:10px;
-             padding:1px 6px;margin-top:2px}
- .tile .copy:hover{color:#ddd}
- .yes{border-color:#3c3}.no{border-color:#a33}.unclear{border-color:#cc3}
- .cursor{outline:3px solid #fff;outline-offset:2px}
- kbd{background:#333;border-radius:3px;padding:1px 4px}
- button{background:#2a4;border:0;color:#061;font:inherit;font-weight:600;
-        border-radius:3px;padding:4px 14px;cursor:pointer}
- button:disabled{background:#444;color:#888;cursor:default}
+ .tile .copy{background:var(--code-bg);border:1px solid var(--border);color:var(--muted);
+             font-weight:400;font-size:10px;padding:1px var(--space-2);margin-top:2px}
+ .tile .copy:hover{color:var(--fg);border-color:var(--border-strong)}
+ .yes{border-color:var(--ok)}.no{border-color:var(--err)}.unclear{border-color:var(--warn)}
+ .cursor{outline:2px solid var(--accent);outline-offset:2px}
+ kbd{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xs);
+     padding:1px var(--space-1);font-family:var(--mono)}
+ button{background:var(--accent);border:0;color:var(--accent-fg);font:inherit;font-weight:600;
+        border-radius:var(--radius-xs);padding:var(--space-1) var(--space-4);cursor:pointer}
+ button:disabled{background:var(--border);color:var(--muted);cursor:default}
  /* the report is a read, not a step in the loop: it is long, it is worth
     sitting with, and the grid it was measured from should still be there when
     it is dismissed rather than pushed down the page by it. */
  #train{position:fixed;inset:0;z-index:20;display:none;overflow:auto;
-        background:rgba(0,0,0,.72);padding:26px 18px}
+        background:rgba(9,9,11,.82);padding:var(--space-5) var(--space-4)}
  #train.open{display:block}
- #train .sheet{position:relative;max-width:78em;margin:0 auto;padding:12px 16px 14px;
-        background:#161616;border:1px solid #333;border-radius:4px;
-        white-space:pre-wrap;font-family:ui-monospace,monospace;
-        font-size:12px;line-height:1.45}
- #train .close{position:absolute;top:9px;right:10px;background:#333;color:#ccc;
-        font-weight:400;padding:3px 10px}
- #train .void{color:#f77;font-weight:600}
- #train .note{color:#cc3}
- #train h3{color:#8bf;font-size:12px;margin:10px 0 4px}
+ #train .sheet{position:relative;max-width:78em;margin:0 auto;padding:var(--space-4);
+        background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+        white-space:pre-wrap;font-family:var(--mono);font-size:12px;line-height:1.45}
+ #train .close{position:absolute;top:var(--space-3);right:var(--space-3);
+        background:var(--code-bg);border:1px solid var(--border);color:var(--fg);
+        font-weight:400;padding:var(--space-1) var(--space-3)}
+ #train .void{color:var(--err);font-weight:600}
+ #train .note{color:var(--warn)}
+ #train h3{color:var(--accent);font-size:12px;margin:var(--space-3) 0 var(--space-1)}
  #train table{border-collapse:collapse;font-size:12px}
- #train td,#train th{padding:1px 12px 1px 0;text-align:right}
- #train th{color:#777;font-weight:400}
- #train tr.best td{color:#3c3}
+ #train td,#train th{padding:1px var(--space-3) 1px 0;text-align:right}
+ #train th{color:var(--muted);font-weight:400}
+ #train tr.best td{color:var(--ok)}
 </style>
 
 <div id="bar">

@@ -1,14 +1,14 @@
 .DEFAULT_GOAL := build
-.PHONY: build dev run test test-e2e test-release bump eval transits score endtoend precommit fmt lint clean \
+.PHONY: build dev run test test-e2e test-release bump release media eval transits score endtoend precommit fmt lint clean \
 	clean-build clean-intermediates clean-deps models record logo prepare embed label retrain
 
 CARGO ?= cargo
 BIN   := target/release/metermate
 E2E   := tests/e2e
 
-# `make clean-build`: besides `cargo clean`, the test runner's and ruff's
-# caches, which the next run writes again.
-CLEAN_BUILD := .pytest_cache .ruff_cache $(E2E)/.pytest_cache $(E2E)/.ruff_cache
+# `make clean-build`: besides `cargo clean`, release staging and the test
+# runner's and ruff's caches, which the next run writes again.
+CLEAN_BUILD := dist .pytest_cache .ruff_cache $(E2E)/.pytest_cache $(E2E)/.ruff_cache
 # `make clean-intermediates`: target less the files at the top of each
 # release/ dir, where $(BIN) is. the next build compiles every crate again
 CLEAN_INTERMEDIATES := target
@@ -140,11 +140,15 @@ assets/logo.png: assets/logo.svg
 assets/favicon.png: assets/logo.svg
 	inkscape $< --export-type=png --export-filename=$@ --export-width=64 --export-height=64
 
-test:
+test: test-release
 	$(CARGO) test
 
 test-release:
-	python3 -m unittest tests/test_release_workflow.py
+	python3 -m unittest discover -s tests -p 'test_*.py'
+
+# regenerate deterministic dark-mode hero media from the real web preview server.
+media: build
+	python3 tools/capture_media.py
 
 # bump Cargo.toml + local Cargo.lock entry (file-only, no git mutations).
 # defaults to a minor bump (patch -> 0); override with LEVEL=patch|minor|major or VERSION=X.Y.Z.
@@ -152,6 +156,19 @@ LEVEL   ?= minor
 VERSION ?=
 bump:
 	python3 tools/bump.py --level "$(LEVEL)" $(if $(VERSION),--version "$(VERSION)")
+
+# package a reap-compatible release tarball and SHA256SUMS into dist/.
+TARGET ?= $(shell rustc -vV | awk '/^host:/ {print $$2}')
+TAG    ?= v$(shell python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+release: build
+	@name="metermate-$(TAG)-$(TARGET)"; \
+	rm -rf "dist/$$name" "dist/$$name.tar.gz"; \
+	mkdir -p "dist/$$name"; \
+	cp "$(BIN)" "dist/$$name/"; \
+	for f in LICENSE README.md metermate.toml; do [ -f "$$f" ] && cp "$$f" "dist/$$name/"; done; \
+	tar -C dist -czf "dist/$$name.tar.gz" "$$name"; \
+	rm -rf "dist/$$name"; \
+	(cd dist && LC_ALL=C sha256sum metermate-*.tar.gz > SHA256SUMS)
 
 # end to end tests drive the real binary, so they need the release build
 test-e2e: build
@@ -163,12 +180,12 @@ fmt:
 lint:
 	$(CARGO) fmt --all -- --check
 	$(CARGO) clippy --all-targets -- -D warnings
-	cd $(E2E) && uv run ruff check . ../test_release_workflow.py ../../tools/bump.py
-	cd $(E2E) && uv run ruff format --check . ../test_release_workflow.py ../../tools/bump.py
+	cd $(E2E) && uv run ruff check . ../test_release_workflow.py ../test_brand_media.py ../../tools/bump.py ../../tools/capture_media.py
+	cd $(E2E) && uv run ruff format --check . ../test_release_workflow.py ../test_brand_media.py ../../tools/bump.py ../../tools/capture_media.py
 
 # builds too, so the release binary on disk always matches what was just
 # linted and tested. leaving it out meant measuring a stale binary twice.
-precommit: lint test test-release build
+precommit: lint test build
 
 clean-build:
 	$(CARGO) clean
@@ -180,6 +197,7 @@ clean-intermediates:
 		find $$t -regextype posix-extended ! -type d ! -name CACHEDIR.TAG \
 			\( -name '*.d' -o ! -regex "$$t/([^/]+/)?release/[^/]+" \) -delete && \
 		find $$t -mindepth 1 -type d -empty -delete; } || exit 1; done
+	find . -name __pycache__ -type d -not -path './target/*' -prune -exec rm -rf {} +
 
 clean-deps:
 	rm -rf $(CLEAN_DEPS)

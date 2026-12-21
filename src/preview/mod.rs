@@ -519,6 +519,7 @@ fn serve(server: tiny_http::Server, ctx: Serving) {
                 "text/html; charset=utf-8",
                 INDEX_HTML.as_bytes().to_vec(),
             ),
+            "/favicon.svg" => respond(request, "image/svg+xml", FAVICON_SVG.to_vec()),
             "/favicon.png" => respond(request, "image/png", FAVICON.to_vec()),
             "/stream.mjpg" => stream_mjpeg(request, ctx.latest, ctx.viewers),
             // where the page should get video, and which tabs it can offer.
@@ -1530,6 +1531,7 @@ const INDEX_HTML: &str = include_str!("index.html");
 /// a person runs them side by side; identical blank tabs is how you end up
 /// reloading the wrong one.
 pub const FAVICON: &[u8] = include_bytes!("../../assets/favicon.png");
+pub const FAVICON_SVG: &[u8] = include_bytes!("../../docs/media/icon.svg");
 
 /// the same check `serve_crop` applies, factored out so it can be tested
 /// without standing up a server.

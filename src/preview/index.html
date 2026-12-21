@@ -4,18 +4,48 @@
      person a pinch gesture for the rest of the session: every size below, and
      every tap target, is then measured against a 980px page shrunk into 390. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#09090b">
 <title>metermate</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
-  /* the two the page writes and this file multiplies with: the shape of what was
-     encoded, as the encoder sent it rather than as a divided float (draw()), and
-     the height the page spends around the picture (fit()). both have a stand-in
-     for before the page's own javascript has run. */
-  :root { color-scheme: dark; -webkit-text-size-adjust: 100%;
-          --frame-w: 4; --frame-h: 3; --room: 12rem; }
-  body { margin: 0; background: #0b0d10; color: #c9d1d9;
-         font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  /* shared dark-first OLED brand tokens with golden-ratio scale (--accent amber). */
+  :root {
+    color-scheme: dark; -webkit-text-size-adjust: 100%;
+    --bg: #09090b;
+    --surface: #121215;
+    --stage: #0d0d10;
+    --code-bg: #0c0c0f;
+    --fg: #ececee;
+    --muted: #8b8b92;
+    --border: #232329;
+    --border-strong: #3f3f48;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --accent: #facc15;
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+    --accent-fg: #09090b;
+    --space-1: 4px;
+    --space-2: 6px;
+    --space-3: 10px;
+    --space-4: 16px;
+    --space-5: 26px;
+    --space-6: 42px;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --radius-xs: 5px;
+    --radius-pill: 999px;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    /* the two the page writes and this file multiplies with: the shape of what was
+       encoded, as the encoder sent it rather than as a divided float (draw()), and
+       the height the page spends around the picture (fit()). both have a stand-in
+       for before the page's own javascript has run. */
+    --frame-w: 4; --frame-h: 3; --room: 12rem;
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 13px/1.618 var(--mono); }
   /* **the bar the tabs live in stays put.** the crops grid and the events list are
      each longer than any window, and the bar that switches between them went off the
      top with the rest of the page: reaching the events tab from a crop halfway down
@@ -24,14 +54,14 @@
      picker opened under the bar is a picker the bar covers rather than the reverse --
      the tabs are reachable from either tab and the picker is not. */
   header { position: sticky; top: 0; z-index: 6;
-           background: #0b0d10; border-bottom: 1px solid #21262d;
-           display: flex; flex-wrap: wrap; gap: 1.5rem; row-gap: .4rem;
-           align-items: baseline; padding: .6rem 1rem; }
+           background: var(--bg); border-bottom: 1px solid var(--border);
+           display: flex; flex-wrap: wrap; gap: var(--space-4); row-gap: var(--space-2);
+           align-items: baseline; padding: var(--space-3) var(--space-4); }
   /* takes whatever width the header has left, so what follows it sits right. */
   .fill { flex: 1 }
   h1 { font-size: 13px; font-weight: 600; margin: 0; letter-spacing: .08em;
-       text-transform: uppercase; color: #e6edf3; }
-  #stats { color: #7d8590; }
+       text-transform: uppercase; color: var(--fg); }
+  #stats { color: var(--muted); }
   /* **the largest frame of the encoded shape the window has room for.** the shape
      is the encoded frame's because a browser contains an image whose shape differs
      from its box while the overlay canvas covers the box, so a frame fitted to the
@@ -42,7 +72,7 @@
      not heard of it. the floor is because the roi editor's toml, or a phone held
      sideways, can leave next to nothing: a stream nobody can see answers nothing,
      so that page scrolls rather than squeezing the picture to nothing. */
-  #stage { position: relative; margin: 1rem auto 0;
+  #stage { position: relative; margin: var(--space-4) auto 0;
            aspect-ratio: var(--frame-w) / var(--frame-h);
            width: min(calc(100vw - 2rem),
                       calc((100vh - var(--room)) * var(--frame-w) / var(--frame-h)));
@@ -50,88 +80,91 @@
                       calc((100svh - var(--room)) * var(--frame-w) / var(--frame-h)));
            min-width: min(60vw, calc(40vh * var(--frame-w) / var(--frame-h))); }
   img, video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  video { background: #000; object-fit: contain; }
+  video { background: var(--stage); object-fit: contain; }
   /* `hidden` has to win over the `display: block` above, or both the img and
      the video render and one covers the other. */
   [hidden] { display: none !important; }
-  img { background: #000; object-fit: contain; }
+  img { background: var(--stage); object-fit: contain; }
   canvas { pointer-events: none; }
   /* what a closed stream shows instead of the frame it stopped on. the whole
      stage and opaque, because the picture behind it is the thing being
      corrected; `place-content: center` so the two lines sit where the vehicle
      would have been rather than in a corner nobody looks at. */
   #stream-shut { position: absolute; inset: 0; z-index: 2; display: grid;
-                 place-content: center; gap: .25rem; text-align: center;
-                 background: #0b0d10; color: #7d8590; padding: 1rem; }
-  #stream-shut b { color: #e6edf3; font-weight: 600; letter-spacing: .08em;
+                 place-content: center; gap: var(--space-1); text-align: center;
+                 background: var(--bg); color: var(--muted); padding: var(--space-4); }
+  #stream-shut b { color: var(--fg); font-weight: 600; letter-spacing: .08em;
                    text-transform: uppercase; }
   /* the top padding is the gap between the picture and the prose: the stage carries
      no bottom margin so that `fit()` has one height to measure, not two. */
-  .legend { padding: .5rem 1rem 1rem; color: #7d8590; }
-  #roi-tools { padding: 0 1rem 1rem; display: flex; gap: .5rem; align-items: center;
-               flex-wrap: wrap; }
-  #roi-tools button { background: none; border: 1px solid #21262d; color: #c9d1d9;
-                      font: inherit; padding: .1rem .6rem; cursor: pointer;
-                      border-radius: 3px; }
-  #roi-toml { flex-basis: 100%; margin: .3rem 0 0; padding: .5rem; background: #0d1117;
-              border: 1px solid #21262d; border-radius: 4px; color: #e6edf3;
+  .legend { padding: var(--space-2) var(--space-4) var(--space-4); color: var(--muted); }
+  #roi-tools { padding: 0 var(--space-4) var(--space-4); display: flex; gap: var(--space-2);
+               align-items: center; flex-wrap: wrap; }
+  #roi-tools button { background: none; border: 1px solid var(--border); color: var(--fg);
+                      font: inherit; padding: var(--space-1) var(--space-3); cursor: pointer;
+                      border-radius: var(--radius-xs); }
+  #roi-tools button:hover { border-color: var(--border-strong); }
+  #roi-toml { flex-basis: 100%; margin: var(--space-2) 0 0; padding: var(--space-3);
+              background: var(--code-bg); border: 1px solid var(--border);
+              border-radius: var(--radius-sm); color: var(--fg);
               white-space: pre-wrap; word-break: break-all; }
-  label { margin-right: 1rem; cursor: pointer; user-select: none; }
+  label { margin-right: var(--space-4); cursor: pointer; user-select: none; }
 
   /* the harvest viewer. crops are wildly different shapes, so each cell is a
      fixed square and the image is contained inside it: a grid that reflows on
      every load is unreadable when it refreshes every few seconds. */
-  #crops, #verdicts { display: none; padding: 1rem; }
+  #crops, #verdicts { display: none; padding: var(--space-4); }
   #crops.on, #verdicts.on { display: block; }
-  .crop-grid { display: grid; gap: .5rem;
+  .crop-grid { display: grid; gap: var(--space-3);
           grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   /* **not `overflow: hidden`.** the card is the picker's containing box, and a
      picker is taller than the card it opens from -- so clipping the card to its
      rounded corners clips the bottom of every label list too, which reads as a
      picker that works until the label you wanted. the corners are kept off the
      picture itself instead. */
-  figure { margin: 0; background: #0d1117; border: 1px solid #21262d;
-           border-radius: 4px; }
-  figure img, figure video { border-radius: 3px 3px 0 0; }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--border);
+           border-radius: var(--radius-sm); }
+  figure img, figure video { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
   figure img { position: static; width: 100%; height: 150px; object-fit: contain;
-               background: #010409; cursor: zoom-in; }
-  figcaption { padding: .3rem .4rem; color: #7d8590; font-size: 11px;
+               background: var(--stage); cursor: zoom-in; }
+  figcaption { padding: var(--space-1) var(--space-2); color: var(--muted); font-size: 11px;
                display: flex; flex-wrap: wrap; justify-content: space-between;
-               gap: .4rem; }
-  figcaption b { color: #e6edf3; font-weight: 600; }
-  figcaption button { background: none; border: 1px solid #21262d; color: #7d8590;
+               gap: var(--space-2); }
+  figcaption b { color: var(--fg); font-weight: 600; }
+  figcaption button { background: none; border: 1px solid var(--border); color: var(--muted);
                       font: inherit; font-size: 10px; line-height: 1.4;
-                      padding: 0 .3rem; border-radius: 3px; cursor: pointer; }
-  figcaption button:hover { color: #e6edf3; }
+                      padding: 0 var(--space-1); border-radius: var(--radius-xs); cursor: pointer; }
+  figcaption button:hover { color: var(--fg); border-color: var(--border-strong); }
   /* the answers, under the caption. deliberately quiet: the picture is what
      the page is for, and a row of bright buttons on every tile would compete
      with the one crop worth looking at. */
-  .labels { display: flex; gap: .25rem; align-items: center;
-            padding: 0 .4rem .3rem; font-size: 11px; }
-  .labels button { background: none; border: 1px solid #21262d; color: #7d8590;
-                   font: inherit; font-size: 10px; padding: 0 .3rem;
-                   border-radius: 3px; cursor: pointer; }
-  .labels button:hover { color: #e6edf3; border-color: #58a6ff; }
-  .labels .truth { color: #7d8590; }
-  .labels.decided .truth { color: #e6edf3; font-weight: 600; }
+  .labels { display: flex; gap: var(--space-1); align-items: center;
+            padding: 0 var(--space-2) var(--space-1); font-size: 11px; }
+  .labels button { background: none; border: 1px solid var(--border); color: var(--muted);
+                   font: inherit; font-size: 10px; padding: 0 var(--space-1);
+                   border-radius: var(--radius-xs); cursor: pointer; }
+  .labels button:hover { color: var(--fg); border-color: var(--accent); }
+  .labels .truth { color: var(--muted); }
+  .labels.decided .truth { color: var(--fg); font-weight: 600; }
   .labels button { margin-left: auto; }
   /* the picker, over the tiles below it: a grid is a wall of crops and a list
      that pushed them around would move the one being labelled. */
   .picker { position: absolute; z-index: 5; display: flex; flex-direction: column;
-            background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
             margin-top: 1.2rem; min-width: 11rem; }
-  .picker input { background: #010409; border: none; border-bottom: 1px solid #21262d;
-                  color: #e6edf3; font: inherit; font-size: 12px; padding: .3rem .4rem; }
-  .picker input.refused { color: #f85149; }
+  .picker input { background: var(--stage); border: none; border-bottom: 1px solid var(--border);
+                  color: var(--fg); font: inherit; font-size: 12px; padding: var(--space-1) var(--space-2); }
+  .picker input.refused { color: var(--err); }
   /* the list is bounded by `LABELS_OFFERED` in the script, so its height is known
      and the only rail it needs is the window's: a fixed height cut the last offered
      label off the bottom and scrolled with no hint there was more, which is the one
      label the eye was on. the 12rem is the room the picker does not have -- the
      header it opens under, the field above the list, and where it hangs. */
   .options { max-height: calc(100vh - 12rem); overflow-y: auto; }
-  .option { padding: .2rem .4rem; cursor: pointer; white-space: nowrap; }
-  .option.on { background: #21262d; }
-  .option.new { color: #7d8590; font-style: italic; }
+  .option { padding: var(--space-1) var(--space-2); cursor: pointer; white-space: nowrap; }
+  .option.on { background: var(--border); }
+  .option.new { color: var(--muted); font-style: italic; }
   figure { position: relative; }
   /* **the one crop in two hundred worth looking at.** a page of the harvest is
      two hundred cars and the subject is well under a percent of it, so the
@@ -139,18 +172,18 @@
      `subject` clip carries in the events grid, because it is the same claim
      about the same vehicle -- that it alerted, not merely that one frame of it
      was given a name. */
-  figure.recognised { border-color: #3fb950; box-shadow: inset 0 0 0 1px #3fb950; }
+  figure.recognised { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
   figcaption b.verdict { text-transform: uppercase; }
-  figure.recognised figcaption b.verdict { color: #3fb950; }
-  .tabs button { background: none; border: 1px solid #21262d; color: #7d8590;
-                 font: inherit; padding: .1rem .6rem; cursor: pointer;
-                 border-radius: 3px; }
-  .tabs button.on { color: #e6edf3; border-color: #58a6ff; }
+  figure.recognised figcaption b.verdict { color: var(--ok); }
+  .tabs button { background: none; border: 1px solid var(--border); color: var(--muted);
+                 font: inherit; padding: var(--space-1) var(--space-3); cursor: pointer;
+                 border-radius: var(--radius-xs); }
+  .tabs button.on { color: var(--fg); border-color: var(--accent); background: var(--accent-soft); }
   /* click to enlarge, and **enlarge means the window**: a crop is a photograph of a
      number plate and the plate is the reason it was kept, so a two-hundred-pixel crop
      shown at two hundred pixels on a fourteen-hundred-pixel screen answers a question
      nobody asked. the shape is still the media's own. */
-  #zoom { display: none; position: fixed; inset: 0; background: #010409e0;
+  #zoom { display: none; position: fixed; inset: 0; background: #09090be6;
           z-index: 10; cursor: zoom-out; }
   #zoom.on { display: grid; place-items: center; }
   /* a crop is the box the wheel works on, and the arithmetic starts at the box's top
@@ -168,46 +201,47 @@
 
   /* the events viewer. wider cells than the crops grid: a clip is a whole
      scene where a crop is one vehicle. */
-  #events { display: none; padding: 1rem; }
+  #events { display: none; padding: var(--space-4); }
   #events.on { display: block; }
-  #clips { display: grid; gap: .5rem;
+  #clips { display: grid; gap: var(--space-3);
            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   #clips video, #clips img { position: static; width: 100%; height: 160px;
-                             object-fit: contain; background: #010409; cursor: zoom-in; }
-  #zoom-busy { position: absolute; color: #7d8590; }
-  #zoom-jump { position: absolute; bottom: 1.5rem; padding: .5rem .9rem;
-    background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
-    border-radius: 6px; font: inherit; cursor: pointer; }
-  #zoom-jump:hover { background: #30363d; }
+                             object-fit: contain; background: var(--stage); cursor: zoom-in; }
+  #zoom-busy { position: absolute; color: var(--muted); }
+  #zoom-jump { position: absolute; bottom: var(--space-5); padding: var(--space-2) var(--space-4);
+    background: var(--surface); color: var(--fg); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+  #zoom-jump:hover { border-color: var(--accent); }
   /* marking a passage, over the player it is being marked from. top rather
      than bottom: the video's own controls own the bottom edge, and a row of
      buttons next to the scrubber is a row of buttons pressed by accident. */
-  #mark { position: absolute; top: 1rem; display: flex; gap: .4rem;
-          align-items: center; background: #0d1117cc; padding: .35rem .5rem;
-          border: 1px solid #21262d; border-radius: 4px; font-size: 12px; }
-  #mark button { background: none; border: 1px solid #21262d; color: #c9d1d9;
-                 font: inherit; padding: .1rem .6rem; border-radius: 3px;
-                 cursor: pointer; }
-  #mark button:hover:enabled { border-color: #58a6ff; }
-  #mark button:disabled { color: #484f58; cursor: default; }
-  #mark-window { color: #7d8590; }
+  #mark { position: absolute; top: var(--space-4); display: flex; gap: var(--space-2);
+          align-items: center; background: #121215e0; padding: var(--space-2) var(--space-3);
+          border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; }
+  #mark button { background: none; border: 1px solid var(--border); color: var(--fg);
+                 font: inherit; padding: var(--space-1) var(--space-3);
+                 border-radius: var(--radius-xs); cursor: pointer; }
+  #mark button:hover:enabled { border-color: var(--accent); }
+  #mark button:disabled { color: var(--border-strong); cursor: default; }
+  #mark-window { color: var(--muted); }
   /* what is marked on a clip, on the card it was marked from. */
-  .marks { display: flex; flex-wrap: wrap; gap: .25rem; padding: 0 .4rem .3rem; }
-  .mark { display: inline-flex; align-items: center; gap: .2rem; font-size: 10px;
-          color: #c9d1d9; background: #161b22; border: 1px solid #21262d;
-          border-radius: 3px; padding: 0 .2rem 0 .35rem; }
-  .mark button { background: none; border: none; color: #7d8590; font: inherit;
-                 cursor: pointer; padding: 0 .1rem; }
-  .mark button:hover { color: #f85149; }
-  .grid-bar { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap;
-                padding-bottom: .6rem; color: #7d8590; }
-  .grid-bar select { background: #0d1117; border: 1px solid #21262d;
-                       color: #c9d1d9; font: inherit; border-radius: 3px; }
+  .marks { display: flex; flex-wrap: wrap; gap: var(--space-1);
+           padding: 0 var(--space-2) var(--space-1); }
+  .mark { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 10px;
+          color: var(--fg); background: var(--code-bg); border: 1px solid var(--border);
+          border-radius: var(--radius-xs); padding: 0 var(--space-1) 0 var(--space-2); }
+  .mark button { background: none; border: none; color: var(--muted); font: inherit;
+                 cursor: pointer; padding: 0 2px; }
+  .mark button:hover { color: var(--err); }
+  .grid-bar { display: flex; gap: var(--space-4); align-items: baseline; flex-wrap: wrap;
+                padding-bottom: var(--space-3); color: var(--muted); }
+  .grid-bar select { background: var(--surface); border: 1px solid var(--border);
+                       color: var(--fg); font: inherit; border-radius: var(--radius-xs); }
   /* the arrivals that are waiting because the page is scrolled away. lit up, since
      pressing it is the only way to see them. */
-  .grid-bar button { background: #161b22; border: 1px solid #58a6ff; color: #e6edf3;
-                     font: inherit; border-radius: 3px; padding: .1rem .6rem;
-                     cursor: pointer; }
+  .grid-bar button { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--fg);
+                     font: inherit; border-radius: var(--radius-xs);
+                     padding: var(--space-1) var(--space-3); cursor: pointer; }
   .worth { font-weight: 600; }
 
   /* ---- a touch pointer ---------------------------------------------------
@@ -1221,7 +1255,7 @@ function draw(msg) {
     const tw = ctx.measureText(label).width + 6;
     ctx.fillStyle = color;
     ctx.fillRect(d.x1, Math.max(0, d.y1 - 15), tw, 15);
-    ctx.fillStyle = "#0b0d10";
+    ctx.fillStyle = "#09090b";
     ctx.fillText(label, d.x1 + 3, Math.max(11, d.y1 - 4));
     ctx.globalAlpha = 1;
   }

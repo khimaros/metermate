@@ -10,6 +10,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/release.yml"
+RELEASE_NOTES = ROOT / ".github/release-notes.md"
 BUMP_SCRIPT = ROOT / "tools/bump.py"
 SHA_USES = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
 FULL_SHA = re.compile(r"^[^@]+@[0-9a-f]{40}$")
@@ -77,6 +78,53 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertFalse((ROOT / "build.rs").exists(), "do not override version via build.rs")
         main_rs = (ROOT / "src/main.rs").read_text(encoding="utf-8")
         self.assertNotIn("APP_VERSION", main_rs)
+
+    def test_release_notes_template_and_publish_wiring(self):
+        self.assertTrue(RELEASE_NOTES.is_file(), ".github/release-notes.md is required")
+        notes = RELEASE_NOTES.read_text(encoding="utf-8")
+        self.assertTrue(notes.isascii(), "release notes must be ASCII only")
+        self.assertIsNone(LOCAL_PATH.search(notes), "release notes must not contain local paths")
+        self.assertIn("## install", notes)
+        self.assertIn("reap install github.com/khimaros/metermate", notes)
+        self.assertIn("SHA256SUMS", notes)
+        self.assertIn("## quick start", notes)
+        publish_job = self.text.split("\n  publish:", 1)[1]
+        self.assertIn("actions/checkout@", publish_job, "publish job must checkout release notes")
+        self.assertIn(".github/release-notes.md", publish_job)
+        self.assertIn('--notes "$(cat .github/release-notes.md)" --generate-notes', publish_job)
+
+    def test_reap_compatible_linux_tarball_assets(self):
+        self.assertIn("x86_64-unknown-linux-gnu", self.text)
+        self.assertIn("aarch64-unknown-linux-gnu", self.text)
+        self.assertIn('name="metermate-${GITHUB_REF_NAME}-${{ matrix.target }}"', self.text)
+        self.assertIn('tar -C dist -czf "dist/${name}.tar.gz" "${name}"', self.text)
+
+    def test_canonical_makefile_targets_and_pinned_mise(self):
+        makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+        for target in (
+            "build",
+            "lint",
+            "test",
+            "test-e2e",
+            "precommit",
+            "bump",
+            "release",
+            "clean",
+            "clean-intermediates",
+        ):
+            self.assertRegex(
+                makefile,
+                rf"(?m)^{re.escape(target)}:",
+                f"Makefile missing canonical target {target}:",
+            )
+        self.assertRegex(
+            makefile, r"(?m)^release:.*\bbuild\b", "release target must depend on build"
+        )
+        self.assertIn("SHA256SUMS", makefile)
+        mise = (ROOT / "mise.toml").read_text(encoding="utf-8")
+        self.assertNotIn('"latest"', mise, "pin exact tool versions in mise.toml instead of latest")
+        for tool in ("rust", "python", "uv", "node", "cmake"):
+            self.assertRegex(mise, rf"(?m)^{tool}\s*=", f"mise.toml missing pinned tool {tool}")
 
 
 class BumpScriptTest(unittest.TestCase):

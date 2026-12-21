@@ -221,6 +221,11 @@ impl Session {
                 let page = PAGE.replace("__SUBJECT__", &self.subject);
                 respond(request, "text/html; charset=utf-8", page.into_bytes())
             }
+            (tiny_http::Method::Get, "/favicon.svg") => respond(
+                request,
+                "image/svg+xml",
+                crate::preview::FAVICON_SVG.to_vec(),
+            ),
             (tiny_http::Method::Get, "/favicon.png") => {
                 // the same mark the preview serves. these run side by side on
                 // two ports and used to be two identical blank tabs.
